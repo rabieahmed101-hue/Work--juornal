@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>يومية الشغل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161922;
+    --surface2: #1e2330;
+    --border: #2a3040;
+    --accent: #f5a623;
+    --accent2: #e8507a;
+    --accent3: #4ecdc4;
+    --text: #e8eaf0;
+    --text-muted: #6b7590;
+    --green: #56c596;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+
+  .logo-text h1 {
+    font-size: 20px; font-weight: 700; color: var(--text);
+  }
+  .logo-text span {
+    font-size: 12px; color: var(--text-muted);
+  }
+
+  /* shift timer */
+  .shift-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .timer-display {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    min-width: 160px;
+  }
+
+  .shift-info {
+    flex: 1;
+  }
+
+  .shift-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .shift-progress-wrap {
+    background: var(--bg);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .shift-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 999px;
+    transition: width 1s linear;
+  }
+
+  .shift-pct {
+    font-size: 13px;
+    color: var(--accent);
+    margin-top: 5px;
+    font-weight: 600;
+  }
+
+  .shift-btns {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-start { background: var(--green); color: #000; }
+  .btn-end   { background: var(--accent2); color: #fff; }
+  .btn-start:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-end:hover   { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn:disabled    { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* quick add */
+  .quick-add {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 22px;
+  }
+
+  .quick-add-title {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .categories {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .cat-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .cat-btn:hover, .cat-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(245,166,35,0.08);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  textarea {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    resize: none;
+    outline: none;
+    line-height: 1.6;
+    min-height: 50px;
+    max-height: 140px;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--text-muted); }
+
+  .btn-add {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* entries */
+  .entries-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .entries-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .entries-count {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    animation: slideIn 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .entry-card::before {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+
+  .entry-card[data-cat="مهمة"]::before   { background: var(--accent); }
+  .entry-card[data-cat="ملاحظة"]::before  { background: var(--accent3); }
+  .entry-card[data-cat="مشكلة"]::before  { background: var(--accent2); }
+  .entry-card[data-cat="اجتماع"]::before { background: #a78bfa; }
+  .entry-card[data-cat="إنجاز"]::before  { background: var(--green); }
+  .entry-card[data-cat="زائر"]::before   { background: #60a5fa; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .entry-time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    padding-top: 2px;
+    min-width: 55px;
+  }
+
+  .entry-body { flex: 1; }
+
+  .entry-cat-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  [data-cat="مهمة"]   .entry-cat-badge { background: rgba(245,166,35,0.15);  color: var(--accent);  }
+  [data-cat="ملاحظة"] .entry-cat-badge { background: rgba(78,205,196,0.15);  color: var(--accent3); }
+  [data-cat="مشكلة"]  .entry-cat-badge { background: rgba(232,80,122,0.15);  color: var(--accent2); }
+  [data-cat="اجتماع"] .entry-cat-badge { background: rgba(167,139,250,0.15); color: #a78bfa;        }
+  [data-cat="إنجاز"]  .entry-cat-badge { background: rgba(86,197,150,0.15);  color: var(--green);   }
+  [data-cat="زائر"]   .entry-cat-badge { background: rgba(96,165,250,0.15);  color: #60a5fa;        }
+
+  .entry-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .entry-del {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    opacity: 0;
+  }
+
+  .entry-card:hover .entry-del { opacity: 1; }
+  .entry-del:hover { color: var(--accent2); background: rgba(232,80,122,0.1); }
+
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 14px; }
+  .empty-state p { font-size: 15px; }
+
+  /* summary strip */
+  .summary {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .summary-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .summary-chip .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .summary-chip .num {
+    font-size: 18px; font-weight: 700;
+  }
+
+  .summary-chip .lbl {
+    font-size: 11px; color: var(--text-muted);
+  }
+
+  /* date */
+  .date-strip {
+    text-align: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* filter row */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .filter-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .export-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    padding: 6px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .export-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  .no-shift-warning {
+    background: rgba(232,80,122,0.1);
+    border: 1px solid rgba(232,80,122,0.3);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--accent2);
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  /* ===== VISITOR CARS SECTION ===== */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 20px;
+  }
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-divider-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .cars-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 22px;
+  }
+
+  .cars-panel-title {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .car-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 500px) {
+    .car-form-grid { grid-template-columns: 1fr; }
+  }
+
+  .field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-wrap label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .field-wrap input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .field-wrap input:focus { border-color: var(--accent3); }
+  .field-wrap input::placeholder { color: var(--text-muted); font-size: 13px; }
+
+  .car-form-bottom {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .field-wrap.full { flex: 1; min-width: 180px; }
+
+  .btn-car-in {
+    background: var(--green);
+    color: #000;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-car-in:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* cars summary strip */
+  .cars-stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .car-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .car-stat-icon { font-size: 20px; }
+  .car-stat-num  { font-size: 20px; font-weight: 700; }
+  .car-stat-lbl  { font-size: 11px; color: var(--text-muted); }
+
+  /* cars table */
+  .cars-table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead tr {
+    background: var(--surface2);
+  }
+
+  th {
+    padding: 11px 14px;
+    text-align: right;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  .plate-badge {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent3);
+    letter-spacing: 1px;
+    display: inline-block;
+  }
+
+  .status-in {
+    background: rgba(86,197,150,0.15);
+    color: var(--green);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .status-out {
+    background: rgba(107,117,144,0.15);
+    color: var(--text-muted);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .btn-checkout {
+    background: rgba(232,80,122,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(232,80,122,0.3);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .btn-checkout:hover { background: rgba(232,80,122,0.3); }
+
+  .btn-del-car {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .btn-del-car:hover { color: var(--accent2); background: rgba(232,80,122,0.1); }
+
+  .cars-empty {
+    text-align: center;
+    padding: 36px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .duration-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">📋</div>
+    <div class="logo-text">
+      <h1>يومية الشغل</h1>
+      <span id="dateDisplay"></span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="export-btn" onclick="exportNotes()">⬇ txt</button>
+    <button class="export-btn" style="border-color:#22c55e;color:#22c55e" onclick="exportExcel()">📊 Excel</button>
+  </div>
+</div>
+
+<!-- shift bar -->
+<div class="shift-bar">
+  <div class="timer-display" id="timerDisplay">00:00:00</div>
+  <div class="shift-info">
+    <div class="shift-label">تقدم وردية 8 ساعات</div>
+    <div class="shift-progress-wrap">
+      <div class="shift-progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="shift-pct" id="pctText">0٪ مكتملة</div>
+  </div>
+  <div class="shift-btns">
+    <button class="btn btn-start" id="startBtn" onclick="startShift()">▶ بدء الوردية</button>
+    <button class="btn btn-end"   id="endBtn"   onclick="endShift()" disabled>⏹ إنهاء الوردية</button>
+  </div>
+</div>
+
+<!-- summary -->
+<div class="summary" id="summaryRow">
+  <div class="summary-chip"><div class="dot" style="background:var(--accent)"></div><div><div class="num" id="cntTask">0</div><div class="lbl">مهام</div></div></div>
+  <div class="summary-chip"><div class="dot" style="background:var(--accent3)"></div><div><div class="num" id="cntNote">0</div><div class="lbl">ملاحظات</div></div></div>
+  <div class="summary-chip"><div class="dot" style="background:var(--accent2)"></div><div><div class="num" id="cntProb">0</div><div class="lbl">مشاكل</div></div></div>
+  <div class="summary-chip"><div class="dot" style="background:#a78bfa"></div><div><div class="num" id="cntMeet">0</div><div class="lbl">اجتماعات</div></div></div>
+  <div class="summary-chip"><div class="dot" style="background:var(--green)"></div><div><div class="num" id="cntWin">0</div><div class="lbl">إنجازات</div></div></div>
+</div>
+
+<!-- quick add -->
+<div class="quick-add">
+  <div class="quick-add-title">إضافة تسجيل جديد</div>
+  <div class="categories">
+    <button class="cat-btn active" onclick="selectCat(this,'مهمة')">📌 مهمة</button>
+    <button class="cat-btn"       onclick="selectCat(this,'ملاحظة')">📝 ملاحظة</button>
+    <button class="cat-btn"       onclick="selectCat(this,'مشكلة')">🔴 مشكلة</button>
+    <button class="cat-btn"       onclick="selectCat(this,'اجتماع')">🤝 اجتماع</button>
+    <button class="cat-btn"       onclick="selectCat(this,'إنجاز')">✅ إنجاز</button>
+  </div>
+  <div class="no-shift-warning" id="noShiftWarn">⚠ ابدأ الوردية الأول عشان تسجل</div>
+  <div class="input-row">
+    <textarea id="noteInput" placeholder="اكتب اللي بيحصل..." rows="2" 
+              onkeydown="handleKey(event)"></textarea>
+    <button class="btn-add" onclick="addEntry()">+ إضافة</button>
+  </div>
+</div>
+
+<!-- entries -->
+<div class="entries-header">
+  <div class="entries-title">سجل اليوم</div>
+  <span class="entries-count" id="entryCount">0 تسجيل</span>
+</div>
+
+<div class="filter-row" id="filterRow">
+  <button class="filter-btn active" onclick="filterCat(this,'الكل')">الكل</button>
+  <button class="filter-btn" onclick="filterCat(this,'مهمة')">مهمة</button>
+  <button class="filter-btn" onclick="filterCat(this,'ملاحظة')">ملاحظة</button>
+  <button class="filter-btn" onclick="filterCat(this,'مشكلة')">مشكلة</button>
+  <button class="filter-btn" onclick="filterCat(this,'اجتماع')">اجتماع</button>
+  <button class="filter-btn" onclick="filterCat(this,'إنجاز')">إنجاز</button>
+</div>
+
+<div id="entriesList"></div>
+
+<!-- ===== CARS SECTION ===== -->
+<div class="section-divider">
+  <span class="section-divider-label">🚗 سجل السيارات</span>
+</div>
+
+<div class="cars-stats">
+  <div class="car-stat">
+    <div class="car-stat-icon">🚗</div>
+    <div><div class="car-stat-num" id="carTotal">0</div><div class="car-stat-lbl">إجمالي اليوم</div></div>
+  </div>
+  <div class="car-stat">
+    <div class="car-stat-icon">🟢</div>
+    <div><div class="car-stat-num" id="carInside">0</div><div class="car-stat-lbl">داخل الآن</div></div>
+  </div>
+  <div class="car-stat">
+    <div class="car-stat-icon">🔴</div>
+    <div><div class="car-stat-num" id="carOut">0</div><div class="car-stat-lbl">غادر</div></div>
+  </div>
+</div>
+
+<div class="cars-panel">
+  <div class="cars-panel-title">تسجيل دخول سيارة</div>
+  <div class="car-form-grid">
+    <div class="field-wrap">
+      <label>رقم اللوحة *</label>
+      <input type="text" id="carPlate" placeholder="مثال: أ ب ج 1234" />
+    </div>
+    <div class="field-wrap">
+      <label>نوع السيارة</label>
+      <input type="text" id="carType" placeholder="مثال: تويوتا، هيونداي..." />
+    </div>
+  </div>
+  <div class="car-form-bottom">
+    <div class="field-wrap full">
+      <label>ملاحظة</label>
+      <input type="text" id="carNote" placeholder="أي تفاصيل إضافية..." />
+    </div>
+    <button class="btn-car-in" onclick="carCheckIn()">🚗 تسجيل دخول</button>
+  </div>
+</div>
+
+<div class="cars-table-wrap">
+  <div class="cars-empty" id="carsEmpty">🅿️ مفيش سيارات مسجلة لسه</div>
+  <table id="carsTable" style="display:none">
+    <thead>
+      <tr>
+        <th>اللوحة</th>
+        <th>النوع</th>
+        <th>ملاحظة</th>
+        <th>دخول</th>
+        <th>خروج</th>
+        <th>المدة</th>
+        <th>الحالة</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="carsTbody"></tbody>
+  </table>
+</div>
+
+<!-- ===== VISITORS SECTION ===== -->
+<div class="section-divider" style="margin-top:36px">
+  <span class="section-divider-label">🪪 سجل الزوار</span>
+</div>
+
+<div class="cars-stats">
+  <div class="car-stat">
+    <div class="car-stat-icon">🧑</div>
+    <div><div class="car-stat-num" id="visTotal">0</div><div class="car-stat-lbl">إجمالي اليوم</div></div>
+  </div>
+  <div class="car-stat">
+    <div class="car-stat-icon">🟢</div>
+    <div><div class="car-stat-num" id="visInside">0</div><div class="car-stat-lbl">داخل الآن</div></div>
+  </div>
+  <div class="car-stat">
+    <div class="car-stat-icon">🔴</div>
+    <div><div class="car-stat-num" id="visOut">0</div><div class="car-stat-lbl">غادر</div></div>
+  </div>
+</div>
+
+<div class="cars-panel">
+  <div class="cars-panel-title">تسجيل دخول زائر</div>
+  <div class="car-form-grid">
+    <div class="field-wrap">
+      <label>اسم الزائر *</label>
+      <input type="text" id="visName" placeholder="الاسم الكامل" />
+    </div>
+    <div class="field-wrap">
+      <label>جهة / شركة</label>
+      <input type="text" id="visOrg" placeholder="اسم الجهة أو الشركة" />
+    </div>
+  </div>
+  <div class="car-form-grid">
+    <div class="field-wrap">
+      <label>رقم الهاتف</label>
+      <input type="text" id="visPhone" placeholder="اختياري" />
+    </div>
+    <div class="field-wrap">
+      <label>الشخص المزار</label>
+      <input type="text" id="visHost" placeholder="اسم الموظف المضيف" />
+    </div>
+  </div>
+  <div class="car-form-bottom">
+    <div class="field-wrap full">
+      <label>الغرض من الزيارة</label>
+      <input type="text" id="visPurpose" placeholder="مثال: اجتماع، توصيل، صيانة..." />
+    </div>
+    <button class="btn-car-in" style="background:#a78bfa;color:#000" onclick="visCheckIn()">🪪 تسجيل دخول</button>
+  </div>
+</div>
+
+<div class="cars-table-wrap" style="margin-bottom:40px">
+  <div class="cars-empty" id="visEmpty">👤 مفيش زوار مسجلين لسه</div>
+  <table id="visTable" style="display:none">
+    <thead>
+      <tr>
+        <th>الاسم</th>
+        <th>الجهة</th>
+        <th>هاتف</th>
+        <th>يزور</th>
+        <th>الغرض</th>
+        <th>دخول</th>
+        <th>خروج</th>
+        <th>المدة</th>
+        <th>الحالة</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="visTbody"></tbody>
+  </table>
+</div>
+
+<script>
+  // State
+  let entries = JSON.parse(localStorage.getItem('workEntries') || '[]');
+  let shiftStart = localStorage.getItem('shiftStart') ? new Date(localStorage.getItem('shiftStart')) : null;
+  let shiftActive = !!shiftStart;
+  let selectedCat = 'مهمة';
+  let filterActive = 'الكل';
+  let timerInterval = null;
+
+  const SHIFT_MS = 8 * 60 * 60 * 1000;
+
+  // Date display
+  const now = new Date();
+  const days = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  document.getElementById('dateDisplay').textContent =
+    `${days[now.getDay()]} — ${now.toLocaleDateString('ar-EG', {day:'numeric',month:'long',year:'numeric'})}`;
+
+  function pad(n) { return String(n).padStart(2,'0'); }
+
+  function fmtTime(d) {
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function fmtElapsed(ms) {
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function updateTimer() {
+    if (!shiftStart) return;
+    const elapsed = Date.now() - shiftStart.getTime();
+    document.getElementById('timerDisplay').textContent = fmtElapsed(elapsed);
+    const pct = Math.min(100, (elapsed / SHIFT_MS) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('pctText').textContent = Math.floor(pct) + '٪ مكتملة';
+  }
+
+  function startShift() {
+    shiftStart = new Date();
+    localStorage.setItem('shiftStart', shiftStart.toISOString());
+    shiftActive = true;
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('endBtn').disabled = false;
+    document.getElementById('noShiftWarn').style.display = 'none';
+    timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+    addSystemEntry('✅ بدأت الوردية الساعة ' + fmtTime(shiftStart));
+  }
+
+  function endShift() {
+    const end = new Date();
+    const elapsed = end - shiftStart;
+    clearInterval(timerInterval);
+    addSystemEntry('🏁 انتهت الوردية الساعة ' + fmtTime(end) + ' — إجمالي: ' + fmtElapsed(elapsed));
+    shiftStart = null;
+    shiftActive = false;
+    localStorage.removeItem('shiftStart');
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('endBtn').disabled = true;
+    document.getElementById('timerDisplay').textContent = '00:00:00';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('pctText').textContent = '0٪ مكتملة';
+  }
+
+  function addSystemEntry(text) {
+    const entry = { id: Date.now(), time: fmtTime(new Date()), cat: '_system', text };
+    entries.unshift(entry);
+    saveAndRender();
+  }
+
+  function selectCat(el, cat) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedCat = cat;
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addEntry(); }
+  }
+
+  function addEntry() {
+    const text = document.getElementById('noteInput').value.trim();
+    if (!text) return;
+    if (!shiftActive) {
+      document.getElementById('noShiftWarn').style.display = 'block';
+      return;
+    }
+    const entry = { id: Date.now(), time: fmtTime(new Date()), cat: selectedCat, text };
+    entries.unshift(entry);
+    document.getElementById('noteInput').value = '';
+    saveAndRender();
+  }
+
+  function deleteEntry(id) {
+    entries = entries.filter(e => e.id !== id);
+    saveAndRender();
+  }
+
+  function filterCat(el, cat) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    filterActive = cat;
+    renderEntries();
+  }
+
+  function saveAndRender() {
+    localStorage.setItem('workEntries', JSON.stringify(entries));
+    renderEntries();
+    updateCounts();
+  }
+
+  function updateCounts() {
+    const cats = { 'مهمة': 'cntTask', 'ملاحظة': 'cntNote', 'مشكلة': 'cntProb', 'اجتماع': 'cntMeet', 'إنجاز': 'cntWin' };
+    for (const [cat, id] of Object.entries(cats)) {
+      document.getElementById(id).textContent = entries.filter(e => e.cat === cat).length;
+    }
+  }
+
+  function renderEntries() {
+    const list = document.getElementById('entriesList');
+    const visible = filterActive === 'الكل'
+      ? entries
+      : entries.filter(e => e.cat === filterActive);
+    document.getElementById('entryCount').textContent = entries.filter(e => e.cat !== '_system').length + ' تسجيل';
+
+    if (visible.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>مفيش تسجيلات لسه — ابدأ الوردية وسجّل اللي بيحصل</p></div>`;
+      return;
+    }
+
+    list.innerHTML = visible.map(e => {
+      if (e.cat === '_system') {
+        return `<div style="text-align:center;padding:8px;font-size:12px;color:var(--text-muted);margin-bottom:8px;">${e.text}</div>`;
+      }
+      return `
+        <div class="entry-card" data-cat="${e.cat}">
+          <div class="entry-time">${e.time}</div>
+          <div class="entry-body">
+            <div class="entry-cat-badge">${e.cat}</div>
+            <div class="entry-text">${e.text}</div>
+          </div>
+          <button class="entry-del" onclick="deleteEntry(${e.id})" title="حذف">✕</button>
+        </div>`;
+    }).join('');
+  }
+
+  function exportExcel() {
+    // Load SheetJS dynamically
+    if (typeof XLSX === 'undefined') {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = _doExportExcel;
+      document.head.appendChild(s);
+    } else {
+      _doExportExcel();
+    }
+  }
+
+  function _doExportExcel() {
+    const wb = XLSX.utils.book_new();
+    const dateStr = now.toLocaleDateString('ar-EG');
+
+    // Sheet 1: يومية الشغل
+    const notesData = [['الوقت','التصنيف','التسجيل']];
+    entries.filter(e => e.cat !== '_system').forEach(e => {
+      notesData.push([e.time, e.cat, e.text]);
+    });
+    const ws1 = XLSX.utils.aoa_to_sheet(notesData);
+    ws1['!cols'] = [{wch:10},{wch:12},{wch:50}];
+    XLSX.utils.book_append_sheet(wb, ws1, 'يومية الشغل');
+
+    // Sheet 2: السيارات
+    const carsData = [['رقم اللوحة','النوع','ملاحظة','وقت الدخول','وقت الخروج','المدة','الحالة']];
+    cars.forEach(c => {
+      const dur = c.outTs ? formatDuration(c.outTs - c.inTs) : formatDuration(Date.now() - c.inTs);
+      carsData.push([c.plate, c.type, c.note, c.inTime, c.outTime||'—', dur, c.outTime?'غادر':'داخل']);
+    });
+    const ws2 = XLSX.utils.aoa_to_sheet(carsData);
+    ws2['!cols'] = [{wch:16},{wch:14},{wch:20},{wch:10},{wch:10},{wch:10},{wch:8}];
+    XLSX.utils.book_append_sheet(wb, ws2, 'السيارات');
+
+    // Sheet 3: الزوار
+    const visData = [['الاسم','الجهة','الهاتف','يزور','الغرض','وقت الدخول','وقت الخروج','المدة','الحالة']];
+    visitors.forEach(v => {
+      const dur = v.outTs ? formatDuration(v.outTs - v.inTs) : formatDuration(Date.now() - v.inTs);
+      visData.push([v.name, v.org, v.phone, v.host, v.purpose, v.inTime, v.outTime||'—', dur, v.outTime?'غادر':'داخل']);
+    });
+    const ws3 = XLSX.utils.aoa_to_sheet(visData);
+    ws3['!cols'] = [{wch:18},{wch:16},{wch:14},{wch:16},{wch:20},{wch:10},{wch:10},{wch:10},{wch:8}];
+    XLSX.utils.book_append_sheet(wb, ws3, 'الزوار');
+
+    XLSX.writeFile(wb, `وردية-${now.toISOString().slice(0,10)}.xlsx`);
+  }
+
+  function exportNotes() {
+    const lines = [`يومية الشغل — ${now.toLocaleDateString('ar-EG')}`, ''];
+    entries.forEach(e => {
+      if (e.cat === '_system') lines.push(`--- ${e.text} ---`);
+      else lines.push(`[${e.time}] [${e.cat}] ${e.text}`);
+    });
+    if (cars.length > 0) {
+      lines.push('', '=== سجل السيارات ===');
+      cars.forEach(c => lines.push(`${c.plate} | ${c.type} | دخول: ${c.inTime} | خروج: ${c.outTime||'لم يغادر'}`));
+    }
+    if (visitors.length > 0) {
+      lines.push('', '=== سجل الزوار ===');
+      visitors.forEach(v => lines.push(`${v.name} | ${v.org} | ${v.purpose} | دخول: ${v.inTime} | خروج: ${v.outTime||'لم يغادر'}`));
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `يومية-${now.toISOString().slice(0,10)}.txt`;
+    a.click();
+  }
+
+
+  // ===== CARS =====
+  let cars = JSON.parse(localStorage.getItem('visitorCars') || '[]');
+
+  function carCheckIn() {
+    const plate = document.getElementById('carPlate').value.trim();
+    const type  = document.getElementById('carType').value.trim();
+    const note  = document.getElementById('carNote').value.trim();
+    if (!plate) { document.getElementById('carPlate').focus(); return; }
+    const car = {
+      id: Date.now(), plate,
+      type: type || '—', note: note || '—',
+      inTime: fmtTime(new Date()), inTs: Date.now(),
+      outTime: null, outTs: null
+    };
+    cars.unshift(car);
+    saveCars();
+    if (shiftActive) {
+      entries.unshift({ id: Date.now()+1, time: fmtTime(new Date()), cat: 'زائر',
+        text: `🚗 دخول سيارة ${plate}${type ? ' — ' + type : ''}` });
+      saveAndRender();
+    }
+    document.getElementById('carPlate').value = '';
+    document.getElementById('carType').value  = '';
+    document.getElementById('carNote').value  = '';
+  }
+
+  function carCheckOut(id) {
+    const car = cars.find(c => c.id === id);
+    if (!car) return;
+    car.outTime = fmtTime(new Date()); car.outTs = Date.now();
+    saveCars();
+    if (shiftActive) {
+      entries.unshift({ id: Date.now(), time: fmtTime(new Date()), cat: 'زائر',
+        text: `🚗 خروج سيارة ${car.plate} | مدة: ${formatDuration(car.outTs - car.inTs)}` });
+      saveAndRender();
+    }
+  }
+
+  function deleteCar(id) { cars = cars.filter(c => c.id !== id); saveCars(); }
+
+  function saveCars() {
+    localStorage.setItem('visitorCars', JSON.stringify(cars));
+    renderCars();
+  }
+
+  function renderCars() {
+    const tbody = document.getElementById('carsTbody');
+    const table = document.getElementById('carsTable');
+    const empty = document.getElementById('carsEmpty');
+    document.getElementById('carTotal').textContent  = cars.length;
+    document.getElementById('carInside').textContent = cars.filter(c => !c.outTime).length;
+    document.getElementById('carOut').textContent    = cars.filter(c =>  c.outTime).length;
+    if (cars.length === 0) { table.style.display='none'; empty.style.display='block'; return; }
+    table.style.display='table'; empty.style.display='none';
+    tbody.innerHTML = cars.map(c => {
+      const dur = c.outTs ? formatDuration(c.outTs-c.inTs) : formatDuration(Date.now()-c.inTs)+' ⏱';
+      const status = c.outTime ? `<span class="status-out">غادر</span>` : `<span class="status-in">داخل</span>`;
+      const action = c.outTime
+        ? `<button class="btn-del-car" onclick="deleteCar(${c.id})">✕</button>`
+        : `<button class="btn-checkout" onclick="carCheckOut(${c.id})">⬆ خروج</button>`;
+      return `<tr>
+        <td><span class="plate-badge">${c.plate}</span></td>
+        <td>${c.type}</td><td>${c.note}</td>
+        <td>${c.inTime}</td><td>${c.outTime||'—'}</td>
+        <td><span class="duration-badge">${dur}</span></td>
+        <td>${status}</td><td>${action}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ===== VISITORS =====
+  let visitors = JSON.parse(localStorage.getItem('visitorsList') || '[]');
+
+  function visCheckIn() {
+    const name    = document.getElementById('visName').value.trim();
+    const org     = document.getElementById('visOrg').value.trim();
+    const phone   = document.getElementById('visPhone').value.trim();
+    const host    = document.getElementById('visHost').value.trim();
+    const purpose = document.getElementById('visPurpose').value.trim();
+    if (!name) { document.getElementById('visName').focus(); return; }
+    const v = {
+      id: Date.now(), name,
+      org: org||'—', phone: phone||'—', host: host||'—', purpose: purpose||'—',
+      inTime: fmtTime(new Date()), inTs: Date.now(),
+      outTime: null, outTs: null
+    };
+    visitors.unshift(v);
+    saveVisitors();
+    if (shiftActive) {
+      entries.unshift({ id: Date.now()+1, time: fmtTime(new Date()), cat: 'زائر',
+        text: `🪪 دخول زائر: ${name}${org ? ' — '+org : ''}${purpose ? ' | '+purpose : ''}` });
+      saveAndRender();
+    }
+    ['visName','visOrg','visPhone','visHost','visPurpose'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  function visCheckOut(id) {
+    const v = visitors.find(x => x.id === id);
+    if (!v) return;
+    v.outTime = fmtTime(new Date()); v.outTs = Date.now();
+    saveVisitors();
+    if (shiftActive) {
+      entries.unshift({ id: Date.now(), time: fmtTime(new Date()), cat: 'زائر',
+        text: `🪪 خروج زائر: ${v.name} | مدة: ${formatDuration(v.outTs - v.inTs)}` });
+      saveAndRender();
+    }
+  }
+
+  function deleteVisitor(id) { visitors = visitors.filter(v => v.id !== id); saveVisitors(); }
+
+  function saveVisitors() {
+    localStorage.setItem('visitorsList', JSON.stringify(visitors));
+    renderVisitors();
+  }
+
+  function renderVisitors() {
+    const tbody = document.getElementById('visTbody');
+    const table = document.getElementById('visTable');
+    const empty = document.getElementById('visEmpty');
+    document.getElementById('visTotal').textContent  = visitors.length;
+    document.getElementById('visInside').textContent = visitors.filter(v => !v.outTime).length;
+    document.getElementById('visOut').textContent    = visitors.filter(v =>  v.outTime).length;
+    if (visitors.length === 0) { table.style.display='none'; empty.style.display='block'; return; }
+    table.style.display='table'; empty.style.display='none';
+    tbody.innerHTML = visitors.map(v => {
+      const dur = v.outTs ? formatDuration(v.outTs-v.inTs) : formatDuration(Date.now()-v.inTs)+' ⏱';
+      const status = v.outTime ? `<span class="status-out">غادر</span>` : `<span class="status-in">داخل</span>`;
+      const action = v.outTime
+        ? `<button class="btn-del-car" onclick="deleteVisitor(${v.id})">✕</button>`
+        : `<button class="btn-checkout" onclick="visCheckOut(${v.id})">⬆ خروج</button>`;
+      return `<tr>
+        <td><strong>${v.name}</strong></td>
+        <td>${v.org}</td><td>${v.phone}</td><td>${v.host}</td><td>${v.purpose}</td>
+        <td>${v.inTime}</td><td>${v.outTime||'—'}</td>
+        <td><span class="duration-badge">${dur}</span></td>
+        <td>${status}</td><td>${action}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function formatDuration(ms) {
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    if (h > 0) return `${h}س ${m}د`;
+    return `${m} دقيقة`;
+  }
+
+  setInterval(() => { renderCars(); renderVisitors(); }, 60000);
+  renderCars();
+  renderVisitors();
+
+  // Init
+  if (shiftActive) {
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('endBtn').disabled = false;
+    timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+  }
+  renderEntries();
+  updateCounts();
+</script>
+</body>
+</html>
